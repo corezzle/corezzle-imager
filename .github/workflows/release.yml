@@ -38,7 +38,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: windows-x64, os: windows-latest, platform: win32, arch: x64 }
+          # windows-2022: node-gyp in this project does not recognise Visual Studio 2026 (windows-latest)
+          - { name: windows-x64, os: windows-2022, platform: win32, arch: x64 }
           - { name: macos-arm64, os: macos-latest, platform: darwin, arch: arm64 }
           - { name: macos-x64, os: macos-latest, platform: darwin, arch: x64 }
           - { name: linux-x64, os: ubuntu-latest, platform: linux, arch: x64 }
