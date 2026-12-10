@@ -42,7 +42,8 @@ jobs:
           - { name: windows-x64, os: windows-2022, platform: win32, arch: x64 }
           - { name: macos-arm64, os: macos-latest, platform: darwin, arch: arm64 }
           - { name: macos-x64, os: macos-latest, platform: darwin, arch: x64 }
-          - { name: linux-x64, os: ubuntu-latest, platform: linux, arch: x64 }
+          # ubuntu-22.04: rpmbuild 4.19+ (24.04) breaks electron-installer-redhat 3.4.0 (cp usr/*)
+          - { name: linux-x64, os: ubuntu-22.04, platform: linux, arch: x64 }
     defaults:
       run:
         shell: bash
@@ -93,6 +94,10 @@ jobs:
 
       - name: Build installers
         working-directory: src
+        env:
+          # Windows: windows.h min/max macros break Electron's v8 headers (std::numeric_limits<>::max())
+          # when native modules (mountutils) are rebuilt; ignored on other platforms.
+          CL: /DNOMINMAX
         run: npx electron-forge make --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
 
       - name: Collect installers
