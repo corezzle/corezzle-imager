@@ -1,0 +1,162 @@
+# Builds Corezzle Imager installers and publishes them as a GitHub Release of this repository.
+#
+# The source code is NOT in this repository. It is cloned during the build from the private
+# GitLab repository with a read-only deploy token (repository secrets GITLAB_DEPLOY_USER and
+# GITLAB_DEPLOY_TOKEN) and is never committed or uploaded here; only the installers are.
+#
+# Release steps:
+#   1. In the GitLab repository set "version" in package.json (e.g. 0.1.0-beta1), commit,
+#      create the tag v0.1.0-beta1 and push it.
+#   2. Here: Actions -> "Build and release" -> Run workflow -> version: v0.1.0-beta1.
+# Versions with "-" (v0.1.0-beta1) become a Pre-release, v0.1.0 a normal release.
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Tag in the GitLab repository, e.g. v0.1.0-beta1"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.version }}
+  SOURCE_REPO: gitlab.cekirdekarge.com/corezzle/corezzle-imager.git
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, platform: win32, arch: x64 }
+          - { name: macos-arm64, os: macos-latest, platform: darwin, arch: arm64 }
+          - { name: macos-x64, os: macos-latest, platform: darwin, arch: x64 }
+          - { name: linux-x64, os: ubuntu-latest, platform: linux, arch: x64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check version name
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)[0-9]+)?$ ]]; then
+            echo "::error::Version must look like v0.1.0 or v0.1.0-beta1, got '$TAG'"
+            exit 1
+          fi
+
+      - name: Get source (GitLab, read-only)
+        env:
+          GITLAB_USER: ${{ secrets.GITLAB_DEPLOY_USER }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_DEPLOY_TOKEN }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          if [ -z "$GITLAB_USER" ] || [ -z "$GITLAB_TOKEN" ]; then
+            echo "::error::Secrets GITLAB_DEPLOY_USER / GITLAB_DEPLOY_TOKEN are not set"
+            exit 1
+          fi
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" \
+            "https://${GITLAB_USER}:${GITLAB_TOKEN}@${SOURCE_REPO}" src \
+            || { echo "::error::Could not clone $TAG from GitLab (tag missing, token wrong, or GitLab not reachable)"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - name: Check package.json version
+        working-directory: src
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$TAG" ]; then
+            echo "::error::package.json version is $v but the release is $TAG; they must match"
+            exit 1
+          fi
+
+      - name: Linux packaging tools
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm fakeroot dpkg
+
+      - name: Install dependencies
+        working-directory: src
+        run: npm ci --no-audit --no-fund --loglevel=error
+
+      - name: Build installers
+        working-directory: src
+        run: npx electron-forge make --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
+
+      - name: Collect installers
+        working-directory: src
+        run: |
+          v="${TAG#v}"
+          mkdir -p ../dist
+          pick() { # pick <glob-under-out/make> <target-name>
+            f=$(find out/make -type f -name "$1" | head -n 1)
+            if [ -z "$f" ]; then echo "::error::No $1 produced"; exit 1; fi
+            cp "$f" "../dist/$2"
+            echo "  $2 ($(du -k "$f" | cut -f1) KB)"
+          }
+          case "${{ matrix.platform }}" in
+            win32)  pick "*Setup.exe" "Corezzle-Imager-$v-windows-x64-setup.exe" ;;
+            darwin) pick "*.dmg"      "Corezzle-Imager-$v-macos-${{ matrix.arch }}.dmg" ;;
+            linux)  pick "*.deb"      "Corezzle-Imager-$v-linux-x64.deb"
+                    pick "*.rpm"      "Corezzle-Imager-$v-linux-x64.rpm" ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imager-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: imager-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${TAG#v}"
+          pre=""
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          cat > notes.md <<EOF
+          Corezzle Imager $TAG$( [ -n "$pre" ] && echo " (beta)" )
+
+          | Computer | File |
+          |---|---|
+          | Windows 10 / 11 (64-bit) | \`Corezzle-Imager-$v-windows-x64-setup.exe\` |
+          | Mac with Apple silicon | \`Corezzle-Imager-$v-macos-arm64.dmg\` |
+          | Mac with Intel processor | \`Corezzle-Imager-$v-macos-x64.dmg\` |
+          | Linux (Ubuntu, Debian) | \`Corezzle-Imager-$v-linux-x64.deb\` |
+          | Linux (Fedora, RHEL) | \`Corezzle-Imager-$v-linux-x64.rpm\` |
+
+          Installation steps and first-start warnings: see the [README](https://github.com/$GITHUB_REPOSITORY#install).
+          EOF
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Corezzle Imager $TAG" --notes-file notes.md $pre
+          fi
