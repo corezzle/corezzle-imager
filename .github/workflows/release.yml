@@ -97,7 +97,8 @@ jobs:
         env:
           # Windows: windows.h min/max macros break Electron's v8 headers (std::numeric_limits<>::max())
           # when native modules (mountutils) are rebuilt; ignored on other platforms.
-          CL: /DNOMINMAX
+          # "-D" not "/D": Git Bash would turn "/DNOMINMAX" into a path (C:/Program Files/Git/DNOMINMAX).
+          CL: -DNOMINMAX
         run: npx electron-forge make --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
 
       - name: Collect installers
