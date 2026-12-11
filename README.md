@@ -10,8 +10,8 @@ pick what to install, connect the board or its SD card, and press **FLASH!**
 ## What it can do
 
 - **SD card images** for Corezzle boards that boot from an SD card.
-- **NarRTOS Wear firmware** for ESP32-S3 boards, written over USB. Versions come from the
-  [NarRTOS Wear releases](https://github.com/corezzle/NarRTOS-Wear/releases); every downloaded
+- **NarRTOS firmware** for the NAR-ESP32S3R16 board, written over USB. Versions come from the
+  [NarRTOS releases](https://github.com/corezzle/NarRTOS-Wear/releases); every downloaded
   file is checked against the release's checksums before anything is written.
 - **nRF9151 modem firmware** (Nordic modem core firmware 2.0.4) for boards with the cellular module.
 - **eSIM profile download** with the activation code from your provider (macOS and Windows).
@@ -93,7 +93,7 @@ Third-party software included in the installers and its licenses:
 ## Türkçe
 
 Corezzle Imager, Corezzle kartlarını hazırlayan bir masaüstü uygulamasıdır: SD kart imajı yazar,
-ESP32-S3 kartlarına USB ile NarRTOS Wear yazılımı yükler, nRF9151 modem yazılımını günceller ve
+NAR-ESP32S3R16 kartına USB ile NarRTOS yazılımı yükler, nRF9151 modem yazılımını günceller ve
 eSIM profili indirir. Bilgisayarınıza uygun dosyayı
 [Releases](https://github.com/corezzle/corezzle-imager/releases) sayfasındaki en yeni sürümden
 indirin (tablo yukarıda). `-betaN` ile biten sürümler deneme sürümüdür. Kurulum dosyaları henüz
