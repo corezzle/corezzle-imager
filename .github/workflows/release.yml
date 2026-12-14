@@ -159,6 +159,11 @@ jobs:
           | Linux (Ubuntu, Debian) | \`Corezzle-Imager-$v-linux-x64.deb\` |
           | Linux (Fedora, RHEL) | \`Corezzle-Imager-$v-linux-x64.rpm\` |
 
+          **First start on macOS:** if macOS says the app cannot be verified, click **Done**, then go to
+          **System Settings → Privacy & Security → Open Anyway**. Details: [README](https://github.com/$GITHUB_REPOSITORY#install).
+
+          **First start on Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
+
           Installation steps and first-start warnings: see the [README](https://github.com/$GITHUB_REPOSITORY#install).
           EOF
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

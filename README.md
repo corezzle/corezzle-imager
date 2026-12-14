@@ -44,8 +44,14 @@ system shows a warning the first time.
 
 **macOS**
 1. Open the `.dmg` and drag **Corezzle Imager** into **Applications**.
-2. In **Applications**, right-click (or Control-click) **Corezzle Imager** → **Open** → **Open**.
-   This is needed only the first time.
+2. Open Corezzle Imager. The first time, macOS says it cannot verify the app. Click **Done**.
+   Do **not** click *Move to Trash*.
+3. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click
+   **Open Anyway** next to "Corezzle Imager was blocked…". Confirm with your password or Touch ID.
+4. In the window that appears, click **Open Anyway** again.
+
+This is needed only once per version. On macOS 14 and older you can also right-click the app →
+**Open** → **Open**.
 
 **Linux**
 ```bash
@@ -97,6 +103,6 @@ NAR-ESP32S3R16 kartına USB ile NarRTOS yazılımı yükler, nRF9151 modem yazı
 eSIM profili indirir. Bilgisayarınıza uygun dosyayı
 [Releases](https://github.com/corezzle/corezzle-imager/releases) sayfasındaki en yeni sürümden
 indirin (tablo yukarıda). `-betaN` ile biten sürümler deneme sürümüdür. Kurulum dosyaları henüz
-ücretli bir imzayla imzalanmadığı için ilk açılışta Windows "Yine de çalıştır", macOS "sağ tık →
-Aç" ister. Karta ya da SD karta yazmak üzerindeki her şeyi siler; gerekli verilerinizi önceden
+ücretli bir imzayla imzalanmadığı için ilk açılışta Windows'ta "Yine de çalıştır", macOS'ta Sistem
+Ayarları → Gizlilik ve Güvenlik → **Yine de Aç** gerekir. Karta ya da SD karta yazmak üzerindeki her şeyi siler; gerekli verilerinizi önceden
 yedekleyin. İletişim: info@corezzle.com.
