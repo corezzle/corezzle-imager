@@ -13,9 +13,10 @@ pick what to install, connect the board or its SD card, and press **FLASH!**
 > They are published as *Pre-release* on the Releases page. Please report problems to
 > info@corezzle.com.
 
-## Where to buy
+## Where to buy · Website
 
 Corezzle boards and kits are available at the **[Corezzle Shop](https://shop.corezzle.com)**.
+For more about Corezzle and our products, visit **[corezzle.com](https://www.corezzle.com/en)**.
 
 ## What it can do
 
