@@ -1,11 +1,17 @@
 # Corezzle Imager
 
+**English** | [Türkçe](README.tr.md)
+
 Corezzle Imager is a desktop application that prepares Corezzle boards. You pick your board,
 pick what to install, connect the board or its SD card, and press **FLASH!**
 
 > **Beta.** Versions ending in `-betaN` (for example `v0.1.0-beta1`) are early releases.
 > They are published as *Pre-release* on the Releases page. Please report problems to
 > info@corezzle.com.
+
+## Where to buy
+
+Corezzle boards and kits are available at the **[Corezzle Shop](https://shop.corezzle.com)**.
 
 ## What it can do
 
@@ -94,15 +100,3 @@ This repository only hosts the installers and this page.
 Third-party software included in the installers and its licenses:
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
----
-
-## Türkçe
-
-Corezzle Imager, Corezzle kartlarını hazırlayan bir masaüstü uygulamasıdır: SD kart imajı yazar,
-NAR-ESP32S3R16 kartına USB ile NarRTOS yazılımı yükler, nRF9151 modem yazılımını günceller ve
-eSIM profili indirir. Bilgisayarınıza uygun dosyayı
-[Releases](https://github.com/corezzle/corezzle-imager/releases) sayfasındaki en yeni sürümden
-indirin (tablo yukarıda). `-betaN` ile biten sürümler deneme sürümüdür. Kurulum dosyaları henüz
-ücretli bir imzayla imzalanmadığı için ilk açılışta Windows'ta "Yine de çalıştır", macOS'ta Sistem
-Ayarları → Gizlilik ve Güvenlik → **Yine de Aç** gerekir. Karta ya da SD karta yazmak üzerindeki her şeyi siler; gerekli verilerinizi önceden
-yedekleyin. İletişim: info@corezzle.com.
