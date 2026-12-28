@@ -2,6 +2,10 @@
 
 [English](README.md) | **Türkçe**
 
+<p align="center">
+  <img src="docs/imager.png" alt="Corezzle Imager: NAR-ESP32S3R16 kartı için NarRTOS seçimi" width="640">
+</p>
+
 Corezzle Imager, Corezzle kartlarını hazırlayan bir masaüstü uygulamasıdır. Kartınızı seçersiniz,
 ne yükleneceğini seçersiniz, kartı ya da SD kartını bağlarsınız ve **FLASH!** düğmesine basarsınız.
 

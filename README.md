@@ -2,6 +2,10 @@
 
 **English** | [Türkçe](README.tr.md)
 
+<p align="center">
+  <img src="docs/imager.png" alt="Corezzle Imager: choosing NarRTOS for the NAR-ESP32S3R16 board" width="640">
+</p>
+
 Corezzle Imager is a desktop application that prepares Corezzle boards. You pick your board,
 pick what to install, connect the board or its SD card, and press **FLASH!**
 
